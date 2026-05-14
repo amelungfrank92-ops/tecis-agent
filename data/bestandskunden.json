@@ -1,1 +1,22 @@
-{}
+{
+  "bestandskunden": [
+    {
+      "name": "Max Müller",
+      "phone": "+491234567890",
+      "whatsapp": "+491234567890",
+      "added_date": "2026-01-15T00:00:00"
+    },
+    {
+      "name": "Anna Schmidt",
+      "phone": "+491987654321",
+      "whatsapp": "+491987654321",
+      "added_date": "2026-02-20T00:00:00"
+    },
+    {
+      "name": "Frank Amelung",
+      "phone": "+491512345678",
+      "whatsapp": "+491512345678",
+      "added_date": "2026-05-14T00:00:00"
+    }
+  ]
+}
