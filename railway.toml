@@ -1,0 +1,17 @@
+[build]
+builder = "dockerfile"
+dockerfile = "Dockerfile"
+
+[deploy]
+startCommand = "gunicorn --bind 0.0.0.0:$PORT --workers 4 --worker-class sync --timeout 60 agent.main:app"
+healthcheckPath = "/health"
+healthcheckTimeout = 10
+
+[env]
+CLAUDE_API_KEY = "${{ secrets.CLAUDE_API_KEY }}"
+TWILIO_ACCOUNT_SID = "${{ secrets.TWILIO_ACCOUNT_SID }}"
+TWILIO_AUTH_TOKEN = "${{ secrets.TWILIO_AUTH_TOKEN }}"
+TWILIO_WHATSAPP_FROM = "${{ secrets.TWILIO_WHATSAPP_FROM }}"
+FLASK_ENV = "production"
+TASK_STORAGE = "json"
+LOG_LEVEL = "INFO"
