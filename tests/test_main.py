@@ -173,25 +173,33 @@ class TestWebhookMessageProcessing:
 
     def test_webhook_sends_response_to_twilio(self, client, setup_customers):
         """Test webhook sends response back via Twilio WhatsApp"""
-        with patch('agent.main.twilio_client') as mock_twilio:
-            with patch('agent.main.agent.answer_query') as mock_answer:
-                mock_answer.return_value = "Test response"
-                mock_msg = Mock()
-                mock_msg.sid = "msg-123"
-                mock_twilio.messages.create.return_value = mock_msg
+        # Ensure config is set correctly for this test
+        from agent.main import config
+        original_from = config.TWILIO_WHATSAPP_FROM
+        config.TWILIO_WHATSAPP_FROM = 'whatsapp:+1234567890'
 
-                response = client.post('/webhook', data={
-                    'From': 'whatsapp:+491234567890',
-                    'Body': 'Test message'
-                })
+        try:
+            with patch('agent.main.twilio_client') as mock_twilio:
+                with patch('agent.main.agent.answer_query') as mock_answer:
+                    mock_answer.return_value = "Test response"
+                    mock_msg = Mock()
+                    mock_msg.sid = "msg-123"
+                    mock_twilio.messages.create.return_value = mock_msg
 
-                assert response.status_code == 200
-                # Verify Twilio API was called correctly
-                mock_twilio.messages.create.assert_called_once()
-                call_kwargs = mock_twilio.messages.create.call_args.kwargs
-                assert call_kwargs['from_'] == 'whatsapp:+1234567890'
-                assert 'whatsapp:+' in call_kwargs['to']
-                assert 'Test response' in call_kwargs['body']
+                    response = client.post('/webhook', data={
+                        'From': 'whatsapp:+491234567890',
+                        'Body': 'Test message'
+                    })
+
+                    assert response.status_code == 200
+                    # Verify Twilio API was called correctly
+                    mock_twilio.messages.create.assert_called_once()
+                    call_kwargs = mock_twilio.messages.create.call_args.kwargs
+                    assert call_kwargs['from_'] == 'whatsapp:+1234567890'
+                    assert 'whatsapp:+' in call_kwargs['to']
+                    assert 'Test response' in call_kwargs['body']
+        finally:
+            config.TWILIO_WHATSAPP_FROM = original_from
 
 
 class TestAdminEndpoints:
